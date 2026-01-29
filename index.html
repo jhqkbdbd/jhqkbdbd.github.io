@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>संस्कृतरमा - Sanskrit Learning Arcade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        /* Glass morphism effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Card hover effects */
+        .game-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.6s;
+        }
+        
+        .game-card:hover::before {
+            left: 100%;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Match game buttons */
+        .match-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .match-btn.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .match-btn.correct {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            color: white;
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+        
+        .match-btn.incorrect {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        /* Loading spinner */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Icon animations */
+        .icon-emoji {
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+            transition: transform 0.3s ease;
+        }
+        
+        .game-card:hover .icon-emoji {
+            transform: scale(1.15) rotate(5deg);
+        }
+        
+        /* Modal animations */
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Button styles */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Quiz option buttons */
+        .quiz-option {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .quiz-option:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .quiz-option.correct {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            color: white;
+            border-color: #059669;
+        }
+        
+        .quiz-option.incorrect {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            color: white;
+            border-color: #dc2626;
+            animation: shake 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+
+    <main class="w-full max-w-6xl mx-auto transition-all duration-500">
+        
+        <!-- Header -->
+        <header class="glass rounded-3xl shadow-2xl p-8 mb-8 text-center">
+            <div class="flex items-center justify-center gap-4 mb-4">
+                <div class="text-5xl">🕉️</div>
+                <div>
+                    <h1 class="text-5xl font-extrabold gradient-text">
+                        संस्कृतरमा
+                    </h1>
+                    <p class="text-gray-600 text-lg mt-1 font-medium">Sanskṛtaramā Learning Arcade</p>
+                </div>
+            </div>
+            <div class="inline-block bg-gradient-to-r from-purple-100 to-pink-100 px-6 py-2 rounded-full text-sm font-semibold text-purple-700">
+                🎯 Made 
+            </div>
+        </header>
+
+        <!-- Login Container (hidden by default for local version) -->
+        <div id="login-container" class="glass rounded-3xl shadow-2xl p-10 text-center hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">स्वागतम्! (Welcome!)</h2>
+            <p class="text-gray-600 mb-6">Please enter a player name for the leaderboard.</p>
+            <div class="max-w-sm mx-auto">
+                <input type="text" id="player-name-input" placeholder="Enter your name (तव नाम)" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-lg">
+                <button onclick="saveProfile()" class="w-full mt-4 btn-primary text-white font-bold py-3 px-6 rounded-xl text-lg shadow-lg">
+                    Start Playing (क्रीडां आरभतु)
+                </button>
+            </div>
+            <p id="auth-status" class="text-sm text-gray-500 mt-4">Connecting to server...</p>
+        </div>
+
+        <!-- Menu Container -->
+        <div id="menu-container" class="glass rounded-3xl shadow-2xl p-10">
+            <div class="text-center mb-10">
+                <h2 id="welcome-message" class="text-4xl font-bold text-gray-800 mb-3">
+                    क्रीडां चिनोतु
+                </h2>
+                <p class="text-gray-600 text-lg">Choose Your Learning Adventure</p>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4 mb-10">
+                <button onclick="showInfoModal()" class="btn-primary text-white font-semibold py-3 px-8 rounded-xl shadow-lg hover:shadow-2xl transition-all">
+                    क्रीडा-निर्देशः (How to Play) 📖
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Word Match -->
+                <div onclick="showLevelModal('match')" class="game-card glass p-8 rounded-2xl shadow-lg cursor-pointer text-center border-2 border-blue-200">
+                    <div class="icon-emoji text-6xl mb-4">💡</div>
+                    <h3 class="text-xl font-bold text-blue-700 mb-1">शब्द-मिलानम्</h3>
+                    <p class="text-gray-600 font-medium">Word Match</p>
+                    <p class="text-xs text-gray-500 mt-2">Match Sanskrit to English</p>
+                </div>
+                
+                <!-- Picture Quiz -->
+                <div onclick="showLevelModal('quiz')" class="game-card glass p-8 rounded-2xl shadow-lg cursor-pointer text-center border-2 border-purple-200">
+                    <div class="icon-emoji text-6xl mb-4">🖼️</div>
+                    <h3 class="text-xl font-bold text-purple-700 mb-1">चित्र-चयनम्</h3>
+                    <p class="text-gray-600 font-medium">Picture Quiz</p>
+                    <p class="text-xs text-gray-500 mt-2">Visual vocabulary learning</p>
+                </div>
+                
+                <!-- Fill in the Blank -->
+                <div onclick="showLevelModal('fillBlank')" class="game-card glass p-8 rounded-2xl shadow-lg cursor-pointer text-center border-2 border-green-200">
+                    <div class="icon-emoji text-6xl mb-4">✍️</div>
+                    <h3 class="text-xl font-bold text-green-700 mb-1">रिक्त-स्थानम्</h3>
+                    <p class="text-gray-600 font-medium">Fill in the Blank</p>
+                    <p class="text-xs text-gray-500 mt-2">Complete the sentences</p>
+                </div>
+
+                <!-- Number Counter -->
+                <div onclick="showLevelModal('number')" class="game-card glass p-8 rounded-2xl shadow-lg cursor-pointer text-center border-2 border-yellow-200">
+                    <div class="icon-emoji text-6xl mb-4">🔢</div>
+                    <h3 class="text-xl font-bold text-yellow-700 mb-1">अङ्क-गणना</h3>
+                    <p class="text-gray-600 font-medium">Number Counter</p>
+                    <p class="text-xs text-gray-500 mt-2">Learn Sanskrit numerals</p>
+                </div>
+                
+                <!-- Sentence Jumble -->
+                <div onclick="showLevelModal('jumble')" class="game-card glass p-8 rounded-2xl shadow-lg cursor-pointer text-center border-2 border-red-200">
+                    <div class="icon-emoji text-6xl mb-4">📜</div>
+                    <h3 class="text-xl font-bold text-red-700 mb-1">वाक्य-रचना</h3>
+                    <p class="text-gray-600 font-medium">Sentence Jumble</p>
+                    <p class="text-xs text-gray-500 mt-2">Arrange words correctly</p>
+                </div>
+
+                <!-- Opposites Quiz -->
+                <div onclick="showLevelModal('opposites')" class="game-card glass p-8 rounded-2xl shadow-lg cursor-pointer text-center border-2 border-indigo-200">
+                    <div class="icon-emoji text-6xl mb-4">🔄</div>
+                    <h3 class="text-xl font-bold text-indigo-700 mb-1">विपरीतानि</h3>
+                    <p class="text-gray-600 font-medium">Opposites Quiz</p>
+                    <p class="text-xs text-gray-500 mt-2">Find antonyms</p>
+                </div>
+
+                <!-- Transliteration Quiz -->
+                <div onclick="showLevelModal('transliteration')" class="game-card glass p-8 rounded-2xl shadow-lg cursor-pointer text-center border-2 border-pink-200">
+                    <div class="icon-emoji text-6xl mb-4">⌨️</div>
+                    <h3 class="text-xl font-bold text-pink-700 mb-1">लिप्यन्तरणम्</h3>
+                    <p class="text-gray-600 font-medium">Transliteration Quiz</p>
+                    <p class="text-xs text-gray-500 mt-2">Script conversion practice</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Game Container -->
+        <div id="game-container" class="glass rounded-3xl shadow-2xl p-10 hidden">
+            <button onclick="showMenu()" class="mb-6 bg-gradient-to-r from-gray-600 to-gray-800 hover:from-gray-700 hover:to-gray-900 text-white font-semibold py-3 px-6 rounded-xl transition-all shadow-lg hover:shadow-xl flex items-center gap-2">
+                <span class="text-xl">←</span>
+                <span>Back to Menu</span>
+            </button>
+            
+            <div id="game-content-area"></div>
+        </div>
+
+        <!-- Completion Modal -->
+        <div id="modal" class="fixed inset-0 bg-black/50 modal-backdrop flex items-center justify-center p-4 hidden z-50">
+            <div class="modal-content glass p-10 rounded-3xl shadow-2xl text-center max-w-md w-full">
+                <div class="text-6xl mb-4">🏆</div>
+                <h2 id="modal-title" class="text-3xl font-bold text-purple-700 mb-4">Great Job!</h2>
+                <p id="modal-message" class="text-lg text-gray-700 mb-8">You've completed the game.</p>
+                <button id="modal-close" class="w-full btn-primary text-white font-bold py-4 px-8 rounded-xl text-lg shadow-lg hover:shadow-2xl transition-all">
+                    Continue
+                </button>
+            </div>
+        </div>
+
+        <!-- Info Modal -->
+        <div id="info-modal" class="fixed inset-0 bg-black/50 modal-backdrop flex items-center justify-center p-4 hidden z-50">
+            <div class="modal-content glass p-10 rounded-3xl shadow-2xl max-w-2xl w-full">
+                <h2 class="text-3xl font-bold text-center text-purple-700 mb-6">क्रीडा-निर्देशः (Guidelines) 📖</h2>
+                <div class="text-left text-gray-700 space-y-4">
+                    <p><strong class="text-purple-800">Welcome!</strong> This arcade is for learning Sanskrit in a fun way. Choose a game and a level to begin.</p>
+                    <p><strong class="text-purple-800">स्वागतम्!</strong> एषा क्रीडा-वीथी संस्कृत-शिक्षणाय निर्मिता। क्रीडां स्तरं च चिनोतु।</p>
+                    <ul class="list-disc list-inside space-y-3 bg-purple-50 p-6 rounded-xl">
+                        <li><strong class="text-green-700">Level Easy (सरल-स्तरः):</strong> For beginners. Focuses on basic vocabulary and concepts.</li>
+                        <li><strong class="text-red-700">Level Hard (कठिन-स्तरः):</strong> For advanced learners. Includes more complex words and grammar.</li>
+                    </ul>
+                </div>
+                <button id="info-modal-close" class="w-full mt-8 btn-primary text-white font-bold py-4 px-8 rounded-xl text-lg shadow-lg hover:shadow-2xl transition-all">
+                    Got it! (अवगतम्!)
+                </button>
+            </div>
+        </div>
+
+        <!-- Level Selection Modal -->
+        <div id="level-modal" class="fixed inset-0 bg-black/50 modal-backdrop flex items-center justify-center p-4 hidden z-50">
+            <div class="modal-content glass p-10 rounded-3xl shadow-2xl text-center max-w-md w-full">
+                <div class="text-5xl mb-4">🎮</div>
+                <h2 class="text-3xl font-bold text-purple-700 mb-6">स्तरं चिनोतु (Choose Level)</h2>
+                <div class="flex flex-col gap-4">
+                    <button id="level-easy-btn" class="w-full bg-gradient-to-r from-green-500 to-green-700 hover:from-green-600 hover:to-green-800 text-white font-bold py-5 px-8 rounded-xl text-lg shadow-lg hover:shadow-2xl transition-all transform hover:scale-105">
+                        सरलः (Easy) 🌱
+                    </button>
+                    <button id="level-hard-btn" class="w-full bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white font-bold py-5 px-8 rounded-xl text-lg shadow-lg hover:shadow-2xl transition-all transform hover:scale-105">
+                        कठिनः (Hard) 🔥
+                    </button>
+                </div>
+                <button id="level-modal-close" class="w-full mt-6 bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-xl transition-all">
+                    Cancel (रद्दयतु)
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+
+        // --- NOTE: Removed Firebase and all online features to make this file work locally. ---
+
+        // --- DOM Elements ---
+        const loginContainer = document.getElementById('login-container');
+        const menuContainer = document.getElementById('menu-container');
+        const gameContainer = document.getElementById('game-container');
+        const gameContentArea = document.getElementById('game-content-area');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalClose = document.getElementById('modal-close');
+        const infoModal = document.getElementById('info-modal');
+        const infoModalClose = document.getElementById('info-modal-close');
+        const welcomeMessage = document.getElementById('welcome-message');
+        const levelModal = document.getElementById('level-modal');
+        const levelEasyBtn = document.getElementById('level-easy-btn');
+        const levelHardBtn = document.getElementById('level-hard-btn');
+        const levelModalClose = document.getElementById('level-modal-close');
+
+        // --- UI Flow Functions ---
+
+        function showMainMenu() {
+            loginContainer.classList.add('hidden');
+            menuContainer.classList.remove('hidden');
+            gameContainer.classList.add('hidden');
+            gameContentArea.innerHTML = ''; // Clear game content
+        }
+        
+        /**
+         * Shows the main menu and hides the game area.
+         */
+        function showMenu() {
+            showMainMenu();
+        }
+        window.showMenu = showMenu; // Make global
+
+        /**
+         * Starts a specific game by name and level.
+         */
+        function startGame(gameName, level) {
+            hideLevelModal(); // Hide the level choice modal
+            menuContainer.classList.add('hidden');
+            gameContainer.classList.remove('hidden');
+            
+            switch (gameName) {
+                case 'match':
+                    initMatchGame(level);
+                    break;
+                case 'quiz':
+                    initQuizGame(level);
+                    break;
+                case 'fillBlank':
+                    initFillBlankGame(level);
+                    break;
+                case 'number':
+                    initNumberGame(level);
+                    break;
+                case 'jumble':
+                    initJumbleGame(level);
+                    break;
+                case 'opposites':
+                    initOppositesGame(level);
+                    break;
+                case 'transliteration':
+                    initTransliterationGame(level);
+                    break;
+            }
+        }
+        window.startGame = startGame; // Make global
+
+        /**
+         * Shows a modal with a custom title and message.
+         * (Simplified version without score submission)
+         */
+        function showModal(title, message, onClose = null) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modal.classList.remove('hidden');
+            
+            const closeHandler = () => {
+                modal.classList.add('hidden');
+                modalClose.removeEventListener('click', closeHandler);
+                if (onClose) {
+                    onClose();
+                }
+            };
+            modalClose.addEventListener('click', closeHandler);
+        }
+
+        // Info Modal Functions
+        function showInfoModal() {
+            infoModal.classList.remove('hidden');
+        }
+        window.showInfoModal = showInfoModal; // Make global
+        
+        infoModalClose.addEventListener('click', () => {
+            infoModal.classList.add('hidden');
+        });
+
+        // --- NEW: Level Modal UI ---
+        function showLevelModal(gameName) {
+            // Dynamically set the onclick events for the level buttons
+            levelEasyBtn.onclick = () => startGame(gameName, 'easy');
+            levelHardBtn.onclick = () => startGame(gameName, 'hard');
+            levelModal.classList.remove('hidden');
+        }
+        window.showLevelModal = showLevelModal; // Make global
+
+        function hideLevelModal() {
+            levelModal.classList.add('hidden');
+        }
+        levelModalClose.addEventListener('click', hideLevelModal);
+
+        // --- Game 1: Word Match ---
+        
+        let selectedSanskrit = null;
+        let selectedEnglish = null;
+        let correctMatches = 0;
+        let totalMatches = 0;
+        let currentWordPairs = []; // Will hold the pairs for the current level
+
+        const wordPairData = {
+            easy: [
+                { sanskrit: "मातृ (Mātṛ)", english: "Mother" },
+                { sanskrit: "पितृ (Pitṛ)", english: "Father" },
+                { sanskrit: "भ्रातृ (Bhrātṛ)", english: "Brother" },
+                { sanskrit: "भगिनी (Bhaginī)", english: "Sister" },
+                { sanskrit: "मित्रम् (Mitram)", english: "Friend" },
+                { sanskrit: "अग्निः (Agniḥ)", english: "Fire" },
+                { sanskrit: "वायुः (Vāyuḥ)", english: "Air" },
+                { sanskrit: "पृथ्वी (Pṛthvī)", english: "Earth" },
+                { sanskrit: "नदी (Nadī)", english: "River" },
+                { sanskrit: "पर्वतः (Parvataḥ)", english: "Mountain" }
+            ],
+            hard: [
+                { sanskrit: "प्रज्ञा (Prajñā)", english: "Wisdom" },
+                { sanskrit: "धैर्यम् (Dhairyam)", english: "Courage" },
+                { sanskrit: "सत्यम् (Satyam)", english: "Truth" },
+                { sanskrit: "अहिंसा (Ahiṁsā)", english: "Non-violence" },
+                { sanskrit: "करुणा (Karuṇā)", english: "Compassion" },
+                { sanskrit: "ध्यानम् (Dhyānam)", english: "Meditation" },
+                { sanskrit: "योगः (Yogaḥ)", english: "Yoga" },
+                { sanskrit: "कर्म (Karma)", english: "Action" },
+                { sanskrit: "धर्मः (Dharmaḥ)", english: "Duty" },
+                { sanskrit: "मोक्षः (Mokṣaḥ)", english: "Liberation" },
+                { sanskrit: "आत्मा (Ātmā)", english: "Soul" }
+            ]
+        };
+
+        function initMatchGame(level) {
+            correctMatches = 0;
+            currentWordPairs = [...wordPairData[level]];
+            shuffleArray(currentWordPairs);
+            totalMatches = currentWordPairs.length;
+            
+            let sanskritWords = currentWordPairs.map(p => p.sanskrit);
+            let englishWords = currentWordPairs.map(p => p.english);
+            shuffleArray(sanskritWords);
+            shuffleArray(englishWords);
+
+            let gameHTML = `
+                <h2 class="text-3xl font-bold text-center text-blue-700 mb-6">शब्द-मिलानम् (Word Match) - ${level === 'easy' ? 'सरलः' : 'कठिनः'}</h2>
+                <p class="text-center text-gray-600 mb-2">Click a Sanskrit word, then click its English meaning.</p>
+                <p class="text-center text-gray-500 text-sm mb-8">संस्कृत-शब्दं चित्वा तस्य आङ्ग्ल-अर्थं चिनोतु।</p>
+                
+                <p id="match-score" class="text-center text-xl font-semibold text-gray-700 mb-8">
+                    Score: 0 / ${totalMatches}
+                </p>
+
+                <div class="flex flex-col md:flex-row justify-around items-start gap-6">
+                    <div class="w-full md:w-1/2 flex flex-col gap-4" id="sanskrit-col">
+                        ${sanskritWords.map(word => `
+                            <button class="match-btn w-full text-lg py-3 px-6 rounded-lg shadow-md transition-all duration-300 bg-blue-100 hover:bg-blue-200" data-type="sanskrit" data-match="${getMatchKey(word, 'sanskrit')}">
+                                ${word}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="w-full md:w-1/2 flex flex-col gap-4" id="english-col">
+                        ${englishWords.map(word => `
+                            <button class="match-btn w-full text-lg py-3 px-6 rounded-lg shadow-md transition-all duration-300 bg-purple-100 hover:bg-purple-200" data-type="english" data-match="${getMatchKey(word, 'english')}">
+                                ${word}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            gameContentArea.innerHTML = gameHTML;
+            addMatchListeners();
+        }
+
+        function getMatchKey(word, type) {
+            let pair;
+            if (type === 'sanskrit') {
+                pair = currentWordPairs.find(p => p.sanskrit === word);
+            } else {
+                pair = currentWordPairs.find(p => p.english === word);
+            }
+            return pair ? pair.english : 'unknown';
+        }
+
+        function updateMatchScore() {
+            const scoreEl = document.getElementById('match-score');
+            if (scoreEl) {
+                scoreEl.textContent = `Score: ${correctMatches} / ${totalMatches}`;
+            }
+        }
+
+        function addMatchListeners() {
+            document.querySelectorAll('.match-btn').forEach(btn => {
+                btn.addEventListener('click', handleMatchClick);
+            });
+        }
+
+        function handleMatchClick(e) {
+            const btn = e.target;
+            if (btn.classList.contains('correct')) return; 
+
+            const type = btn.dataset.type;
+            
+            if (type === 'sanskrit') {
+                if (selectedSanskrit) {
+                    selectedSanskrit.classList.remove('selected');
+                }
+                selectedSanskrit = btn;
+                btn.classList.add('selected');
+            } else { // english
+                if (selectedEnglish) {
+                    selectedEnglish.classList.remove('selected');
+                }
+                selectedEnglish = btn;
+                btn.classList.add('selected');
+            }
+
+            if (selectedSanskrit && selectedEnglish) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const level = currentWordPairs.length > 10 ? 'hard' : 'easy';
+            if (selectedSanskrit.dataset.match === selectedEnglish.dataset.match) {
+                selectedSanskrit.classList.add('correct');
+                selectedEnglish.classList.add('correct');
+                selectedSanskrit.classList.remove('selected');
+                selectedEnglish.classList.remove('selected');
+                
+                correctMatches++;
+                updateMatchScore();
+                
+                if (correctMatches === totalMatches) {
+                    const scoreData = { game: `match-${level}`, score: correctMatches, total: totalMatches };
+                    setTimeout(() => {
+                        showModal("उत्तमम्! (Excellent!)", "You matched all the words!", () => showMenu());
+                    }, 500);
+                }
+            } else {
+                selectedSanskrit.classList.add('incorrect');
+                selectedEnglish.classList.add('incorrect');
+                
+                setTimeout(() => {
+                    if (selectedSanskrit) selectedSanskrit.classList.remove('selected', 'incorrect');
+                    if (selectedEnglish) selectedEnglish.classList.remove('selected', 'incorrect');
+                    selectedSanskrit = null;
+                    selectedEnglish = null;
+                }, 500);
+            }
+            if (correctMatches !== totalMatches) {
+                 selectedSanskrit = null;
+                 selectedEnglish = null;
+            }
+        }
+
+        // --- Game 2: Picture Quiz ---
+        
+        const quizQuestionData = {
+            easy: [
+                { word: "फलम् (Phalam)", options: ["Fruit", "Leaf", "Tree", "Flower"], correct: "Fruit", visuals: { "Fruit": "🍎", "Leaf": "🍃", "Tree": "🌳", "Flower": "🌸" }},
+                { word: "वृक्षः (Vṛkṣaḥ)", options: ["Sun", "Tree", "Book", "Horse"], correct: "Tree", visuals: { "Sun": "☀️", "Tree": "🌳", "Book": "📖", "Horse": "🐴" }},
+                { word: "पत्रम् (Patram)", options: ["Leaf", "Lion", "Elephant", "Peacock"], correct: "Leaf", visuals: { "Leaf": "🍃", "Lion": "🦁", "Elephant": "🐘", "Peacock": "🦚" }},
+                { word: "पुष्पम् (Puṣpam)", options: ["Horse", "Fruit", "Flower", "Sun"], correct: "Flower", visuals: { "Horse": "🐴", "Fruit": "🍎", "Flower": "🌸", "Sun": "☀️" }},
+                { word: "सिंहः (Siṁhaḥ)", options: ["Tiger", "Lion", "Monkey", "Dog"], correct: "Lion", visuals: { "Tiger": "🐅", "Lion": "🦁", "Monkey": "🐒", "Dog": "🐕" }},
+                { word: "श्वानः (Śvānaḥ)", options: ["Cat", "Cow", "Dog", "Mouse"], correct: "Dog", visuals: { "Cat": "🐈", "Cow": "🐄", "Dog": "🐕", "Mouse": "🐁" }},
+                { word: "बिडालः (Biḍālaḥ)", options: ["Cat", "Rat", "Bird", "Fish"], correct: "Cat", visuals: { "Cat": "🐈", "Rat": "🐀", "Bird": "🐦", "Fish": "🐟" }},
+                { word: "मीनः (Mīnaḥ)", options: ["Water", "Fish", "Boat", "Net"], correct: "Fish", visuals: { "Water": "💧", "Fish": "🐟", "Boat": "⛵️", "Net": "🕸️" }},
+                { word: "सूर्यः (Sūryaḥ)", options: ["Moon", "Star", "Sun", "Cloud"], correct: "Sun", visuals: { "Moon": "🌙", "Star": "⭐", "Sun": "☀️", "Cloud": "☁️" }},
+                { word: "चन्द्रः (Candraḥ)", options: ["Sun", "Star", "Earth", "Moon"], correct: "Moon", visuals: { "Sun": "☀️", "Star": "⭐", "Earth": "🌍", "Moon": "🌙" }}
+            ],
+            hard: [
+                { word: "लोकयानम् (Lokayānam)", options: ["Car", "Bus", "Train", "Bicycle"], correct: "Bus", visuals: { "Car": "🚗", "Bus": "🚌", "Train": "🚆", "Bicycle": "🚲" }},
+                { word: "द्विचक्रिका (Dvicakrikā)", options: ["Motorcycle", "Bicycle", "Scooter", "Car"], correct: "Bicycle", visuals: { "Motorcycle": "🏍️", "Bicycle": "🚲", "Scooter": "🛴", "Car": "🚗" }},
+                { word: "सङ्गणकम् (Saṅgaṇakam)", options: ["Book", "Phone", "Computer", "Television"], correct: "Computer", visuals: { "Book": "📖", "Phone": "📱", "Computer": "💻", "Television": "📺" }},
+                { word: "दूरवाणी (Dūravāṇī)", options: ["Letter", "Phone", "Radio", "Newspaper"], correct: "Phone", visuals: { "Letter": "✉️", "Phone": "📱", "Radio": "📻", "Newspaper": "📰" }},
+                { word: "चिकित्सकः (Cikitsakaḥ)", options: ["Teacher", "Doctor", "Police", "Farmer"], correct: "Doctor", visuals: { "Teacher": "🧑‍🏫", "Doctor": "🧑‍⚕️", "Police": "👮", "Farmer": "🧑‍🌾" }},
+                { word: "कृषकः (Kṛṣakaḥ)", options: ["Farmer", "Soldier", "Chef", "Singer"], correct: "Farmer", visuals: { "Farmer": "🧑‍🌾", "Sold soldier": "🧑‍✈️", "Chef": "🧑‍🍳", "Singer": "🧑‍🎤" }},
+                { word: "हस्तः (Hastaḥ)", options: ["Foot", "Hand", "Head", "Eye"], correct: "Hand", visuals: { "Foot": "🦶", "Hand": "✋", "Head": "🧑", "Eye": "👁️" }},
+                { word: "नेत्रम् (Netram)", options: ["Ear", "Nose", "Mouth", "Eye"], correct: "Eye", visuals: { "Ear": "👂", "Nose": "👃", "Mouth": "👄", "Eye": "👁️" }},
+                { word: "उदरम् (Udaram)", options: ["Stomach", "Back", "Leg", "Arm"], correct: "Stomach", visuals: { "Stomach": "👤", "Back": "👤", "Leg": "🦵", "Arm": "💪" }}, // Using simple icons
+                { word: "पादः (Pādaḥ)", options: ["Hand", "Foot", "Knee", "Head"], correct: "Foot", visuals: { "Hand": "✋", "Foot": "🦶", "Knee": "🦵", "Head": "🧑" }},
+                { word: "आकाशः (Ākāśaḥ)", options: ["Earth", "Fire", "Water", "Sky"], correct: "Sky", visuals: { "Earth": "🌍", "Fire": "🔥", "Water": "💧", "Sky": "☁️" }}
+            ]
+        };
+
+        let currentQuizQuestions = [];
+        let currentQuizQuestionIndex = 0;
+        let quizScore = 0;
+
+        function initQuizGame(level) {
+            currentQuizQuestionIndex = 0;
+            quizScore = 0;
+            currentQuizQuestions = [...quizQuestionData[level]];
+            shuffleArray(currentQuizQuestions);
+            loadQuizQuestion(level);
+        }
+        window.initQuizGame = initQuizGame;
+
+        function loadQuizQuestion(level) {
+            if (currentQuizQuestionIndex >= currentQuizQuestions.length) {
+                const scoreData = { game: `quiz-${level}`, score: quizScore, total: currentQuizQuestions.length };
+                showModal("अभिनन्दनम्! (Congratulations!)", `You scored ${quizScore} out of ${currentQuizQuestions.length}!`, () => showMenu());
+                return;
+            }
+
+            const q = currentQuizQuestions[currentQuizQuestionIndex];
+            let currentOptions = [...q.options];
+            shuffleArray(currentOptions);
+            
+            let optionData = currentOptions.map(opt => {
+                return { text: opt, visual: q.visuals[opt] || '❓' };
+            });
+
+            let gameHTML = `
+                <h2 class="text-3xl font-bold text-center text-purple-700 mb-2">चित्र-चयनम् (Picture Quiz) - ${level === 'easy' ? 'सरलः' : 'कठिनः'}</h2>
+                <p class="text-center text-gray-600 mb-2">What is this word?</p>
+                <p class="text-center text-gray-500 text-sm mb-6">अस्य शब्दस्य कः अर्थः?</p>
+                <div class="text-center mb-8 p-4 bg-gray-100 rounded-lg">
+                    <h3 class="text-4xl font-bold text-purple-800">${q.word}</h3>
+                </div>
+                <div class="grid grid-cols-2 gap-4 sm:gap-6">
+                    ${optionData.map(opt => `
+                        <div class="rounded-lg overflow-hidden shadow-md transition-transform hover:scale-105 cursor-pointer border-4 border-transparent hover:border-blue-500
+                                    bg-white flex items-center justify-center aspect-square"
+                             onclick="checkQuizAnswer('${opt.text.replace("'", "\\'")}', '${level}')">
+                            
+                            <span class="text-8xl" style="font-size: 6rem; line-height: 1;">${opt.visual}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <p class="text-center text-lg text-gray-700 mt-8">Score: ${quizScore} / ${currentQuizQuestions.length}</p>
+            `;
+            gameContentArea.innerHTML = gameHTML;
+        }
+
+        function checkQuizAnswer(selectedAnswer, level) {
+            const q = currentQuizQuestions[currentQuizQuestionIndex];
+            const isCorrect = selectedAnswer === q.correct;
+
+            if (isCorrect) {
+                quizScore++;
+                showFeedback("सम्यक्! (Correct!)", "green");
+            } else {
+                showFeedback(`न, तत् ${q.correct}। (No, that is ${q.correct}.)`, "red");
+            }
+
+            currentQuizQuestionIndex++;
+            setTimeout(() => loadQuizQuestion(level), 1200);
+        }
+        window.checkQuizAnswer = checkQuizAnswer; // Make global
+
+        function showFeedback(message, color) {
+            let feedbackEl = document.getElementById('feedback-message');
+            if (!feedbackEl) {
+                feedbackEl = document.createElement('div');
+                feedbackEl.id = 'feedback-message';
+                feedbackEl.style.position = 'fixed';
+                feedbackEl.style.top = '1rem';
+                feedbackEl.style.right = '1rem';
+                feedbackEl.style.padding = '1rem';
+                feedbackEl.style.borderRadius = '0.5rem';
+                feedbackEl.style.color = 'white';
+                feedbackEl.style.fontWeight = 'bold';
+                feedbackEl.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+                feedbackEl.style.transition = 'all 0.5s';
+                feedbackEl.style.zIndex = '100';
+                document.body.appendChild(feedbackEl);
+            }
+            
+            feedbackEl.textContent = message;
+            feedbackEl.style.backgroundColor = color === 'green' ? '#22c55e' : '#ef4444';
+            feedbackEl.style.transform = 'translateX(0)';
+            feedbackEl.style.opacity = '1';
+
+            setTimeout(() => {
+                feedbackEl.style.transform = 'translateX(100%)';
+                feedbackEl.style.opacity = '0';
+            }, 2000);
+        }
+
+        // --- Game 3: Fill in the Blank ---
+
+        const fillBlankData = {
+            easy: [
+                { sentence: "सः ___। (He reads)", options: ["पठति", "पठतः", "पठन्ति"], correct: "पठति" },
+                { sentence: "तौ ___। (They two read)", options: ["पठति", "पठतः", "पठन्ति"], correct: "पठतः" },
+                { sentence: "ते ___। (They all read)", options: ["पठति", "पठतः", "पठन्ति"], correct: "पठन्ति" },
+                { sentence: "बालकः ___। (The boy goes)", options: ["गच्छति", "गच्छतः", "गच्छन्ति"], correct: "गच्छति" },
+                { sentence: "बालकाः ___। (The boys go)", options: ["गच्छति", "गच्छतः", "गच्छन्ति"], correct: "गच्छन्ति" },
+                { sentence: "सा ___। (She eats)", options: ["खादति", "खादतः", "खादन्ति"], correct: "खादति" },
+                { sentence: "ते (f) ___। (They two (f) eat)", options: ["खादति", "खादतः", "खादन्ति"], correct: "खादतः" },
+                { sentence: "ताः ___। (They all (f) eat)", options: ["खादति", "खादतः", "खादन्ति"], correct: "खादन्ति" },
+                { sentence: "तत् ___। (It falls)", options: ["पतति", "पततः", "पतन्ति"], correct: "पतति" },
+                { sentence: "तानि ___। (They all (n) fall)", options: ["पतति", "पततः", "पतन्ति"], correct: "पतन्ति" }
+            ],
+            hard: [
+                { sentence: "अहं ___। (I read)", options: ["पठामि", "पठावः", "पठामः"], correct: "पठामि" },
+                { sentence: "आवां ___। (We two read)", options: ["पठामि", "पठावः", "पठामः"], correct: "पठावः" },
+                { sentence: "वयं ___। (We all read)", options: ["पठामि", "पठावः", "पठामः"], correct: "पठामः" },
+                { sentence: "त्वं ___। (You read)", options: ["पठसि", "पठथः", "पठथ"], correct: "पठसि" },
+                { sentence: "युवां ___। (You two read)", options: ["पठसि", "पठथः", "पठथ"], correct: "पठथः" },
+                { sentence: "यूयं ___। (You all read)", options: ["पठसि", "पठथः", "पठथ"], correct: "पठथ" },
+                { sentence: "अहं ___। (I go)", options: ["गच्छामि", "गच्छावः", "गच्छामः"], correct: "गच्छामि" },
+                { sentence: "वयं ___। (We all go)", options: ["गच्छामि", "गच्छावः", "गच्छामः"], correct: "गच्छामः" },
+                { sentence: "त्वं ___। (You drink)", options: ["पिबसि", "पिबथः", "पिबथ"], correct: "पिबसि" },
+                { sentence: "यूयं ___। (You all drink)", options: ["पिबसि", "पिबथः", "पिबथ"], correct: "पिबथ" },
+                { sentence: "आवां ___। (We two see)", options: ["पश्यामि", "पश्यावः", "पश्यामः"], correct: "पश्यावः" }
+            ]
+        };
+        
+        let currentFillBlankQuestions = [];
+        let currentFillBlankIndex = 0;
+        let fillBlankScore = 0;
+
+        function initFillBlankGame(level) {
+            currentFillBlankIndex = 0;
+            fillBlankScore = 0;
+            currentFillBlankQuestions = [...fillBlankData[level]];
+            shuffleArray(currentFillBlankQuestions);
+            loadFillBlankQuestion(level);
+        }
+        window.initFillBlankGame = initFillBlankGame;
+
+        function loadFillBlankQuestion(level) {
+            if (currentFillBlankIndex >= currentFillBlankQuestions.length) {
+                const scoreData = { game: `fillBlank-${level}`, score: fillBlankScore, total: currentFillBlankQuestions.length };
+                showModal("साधु! (Well Done!)", `You scored ${fillBlankScore} out of ${currentFillBlankQuestions.length}!`, () => showMenu());
+                return;
+            }
+
+            const q = currentFillBlankQuestions[currentFillBlankIndex];
+            let currentOptions = [...q.options];
+            shuffleArray(currentOptions);
+
+            let gameHTML = `
+                <h2 class="text-3xl font-bold text-center text-green-700 mb-4">रिक्त-स्थानम् (Fill in the Blank) - ${level === 'easy' ? 'सरलः' : 'कठिनः'}</h2>
+                <p class="text-center text-gray-600 mb-2">Choose the correct verb form.</p>
+                <p class="text-center text-gray-500 text-sm mb-8">शुद्धं क्रियापदं चिनोतु।</p>
+                <div class="text-center mb-10 p-6 bg-gray-100 rounded-lg">
+                    <h3 class="text-3xl sm:text-4xl font-semibold text-gray-800">${q.sentence.replace('___', '<span class="text-green-600 font-bold">_____</span>')}</h3>
+                </div>
+                <div class="flex flex-col md:flex-row justify-center gap-4">
+                    ${currentOptions.map(opt => `
+                        <button class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg text-xl transition-all shadow-md hover:shadow-lg"
+                                onclick="checkFillBlankAnswer('${opt}', '${level}')">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                <p class="text-center text-lg text-gray-700 mt-8">Score: ${fillBlankScore} / ${currentFillBlankQuestions.length}</p>
+            `;
+            gameContentArea.innerHTML = gameHTML;
+        }
+
+        function checkFillBlankAnswer(selectedAnswer, level) {
+            const q = currentFillBlankQuestions[currentFillBlankIndex];
+            const isCorrect = selectedAnswer === q.correct;
+
+            if (isCorrect) {
+                fillBlankScore++;
+                showFeedback("सम्यक्! (Correct!)", "green");
+            } else {
+                showFeedback(`न, शुद्धम् ${q.correct}। (No, the correct one is ${q.correct}.)`, "red");
+            }
+
+            currentFillBlankIndex++;
+            setTimeout(() => loadFillBlankQuestion(level), 1200);
+        }
+        window.checkFillBlankAnswer = checkFillBlankAnswer;
+
+        // --- Game 4: Number Counter ---
+
+        const numberData = {
+            easy: [
+                { sanskrit: "एकम् (Ekam)", correct: "1" },
+                { sanskrit: "द्वे (Dve)", correct: "2" },
+                { sanskrit: "त्रीणि (Trīṇi)", correct: "3" },
+                { sanskrit: "चत्वारि (Catvāri)", correct: "4" },
+                { sanskrit: "पञ्च (Pañca)", correct: "5" },
+                { sanskrit: "षट् (Ṣaṭ)", correct: "6" },
+                { sanskrit: "सप्त (Sapta)", correct: "7" },
+                { sanskrit: "अष्ट (Aṣṭa)", correct: "8" },
+                { sanskrit: "नव (Nava)", correct: "9" },
+                { sanskrit: "दश (Daśa)", correct: "10" }
+            ],
+            hard: [
+                { sanskrit: "एकादश (Ekādaśa)", correct: "11" },
+                { sanskrit: "द्वादश (Dvādaśa)", correct: "12" },
+                { sanskrit: "त्रयोदश (Trayodaśa)", correct: "13" },
+                { sanskrit: "चतुर्दश (Caturdaśa)", correct: "14" },
+                { sanskrit: "पञ्चदश (Pañcadaśa)", correct: "15" },
+                { sanskrit: "षोडश (Ṣoḍaśa)", correct: "16" },
+                { sanskrit: "सप्तदश (Saptadaśa)", correct: "17" },
+                { sanskrit: "अष्टादश (Aṣṭādaśa)", correct: "18" },
+                { sanskrit: "नवदश (Navadaśa)", correct: "19" },
+                { sanskrit: "विंशतिः (Viṁśatiḥ)", correct: "20" }
+            ]
+        };
+        
+        let currentNumberQuestions = [];
+        let currentNumberQuestionIndex = 0;
+        let numberScore = 0;
+
+        function getNumberOptions(correctAnswer) {
+            let options = new Set([correctAnswer]);
+            let base = Math.floor((parseInt(correctAnswer) - 1) / 5) * 5 + 1;
+            while (options.size < 3) {
+                let randomNum = Math.floor(Math.random() * 5) + base;
+                if (randomNum <= 0) randomNum = 1;
+                options.add(String(randomNum));
+            }
+            return Array.from(options);
+        }
+
+        function initNumberGame(level) {
+            currentNumberQuestionIndex = 0;
+            numberScore = 0;
+            currentNumberQuestions = [...numberData[level]];
+            currentNumberQuestions = currentNumberQuestions.map(q => {
+                let options = getNumberOptions(q.correct);
+                if (level === 'hard') {
+                    options = new Set([q.correct]);
+                    while (options.size < 3) {
+                        let randomNum = Math.floor(Math.random() * 10) + 11;
+                        options.add(String(randomNum));
+                    }
+                }
+                return {...q, options: Array.from(options) };
+            });
+
+            shuffleArray(currentNumberQuestions);
+            loadNumberQuestion(level);
+        }
+        window.initNumberGame = initNumberGame;
+
+        function loadNumberQuestion(level) {
+            if (currentNumberQuestionIndex >= currentNumberQuestions.length) {
+                const scoreData = { game: `number-${level}`, score: numberScore, total: currentNumberQuestions.length };
+                showModal("उत्तमम्! (Excellent!)", `You scored ${numberScore} out of ${currentNumberQuestions.length}!`, () => showMenu());
+                return;
+            }
+
+            const q = currentNumberQuestions[currentNumberQuestionIndex];
+            shuffleArray(q.options);
+
+            let gameHTML = `
+                <h2 class="text-3xl font-bold text-center text-yellow-700 mb-4">अङ्क-गणना (Number Counter) - ${level === 'easy' ? 'सरलः' : 'कठिनः'}</h2>
+                <p class="text-center text-gray-600 mb-2">What number is this?</p>
+                <p class="text-center text-gray-500 text-sm mb-8">एषः कः अङ्कः?</p>
+                <div class="text-center mb-10 p-6 bg-gray-100 rounded-lg">
+                    <h3 class="text-3xl sm:text-4xl font-semibold text-gray-800">${q.sanskrit}</h3>
+                </div>
+                <div class="flex flex-row justify-center gap-4">
+                    ${q.options.map(opt => `
+                        <button class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-8 rounded-lg text-2xl transition-all shadow-md hover:shadow-lg"
+                                onclick="checkNumberAnswer('${opt}', '${level}')">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                <p class="text-center text-lg text-gray-700 mt-8">Score: ${numberScore} / ${currentNumberQuestions.length}</p>
+            `;
+            gameContentArea.innerHTML = gameHTML;
+        }
+
+        function checkNumberAnswer(selectedAnswer, level) {
+            const q = currentNumberQuestions[currentNumberQuestionIndex];
+            const isCorrect = selectedAnswer === q.correct;
+
+            if (isCorrect) {
+                numberScore++;
+                showFeedback("सम्यक्! (Correct!)", "green");
+            } else {
+                showFeedback(`न, शुद्धम् ${q.correct}। (No, the correct one is ${q.correct}.)`, "red");
+            }
+
+            currentNumberQuestionIndex++;
+            setTimeout(() => loadNumberQuestion(level), 1200);
+        }
+        window.checkNumberAnswer = checkNumberAnswer;
+
+        // --- Game 5: Sentence Jumble ---
+
+        const jumbleData = {
+            easy: [
+                { jumbled: ["पुस्तकम्", "पठति", "सः"], correct: "सः पुस्तकम् पठति।", english: "He reads a book." },
+                { jumbled: ["जलम्", "पिबति", "सा"], correct: "सा जलम् पिबति।", english: "She drinks water." },
+                { jumbled: ["गच्छति", "बालकः", "विद्यालयम्"], correct: "बालकः विद्यालयम् गच्छति।", english: "The boy goes to school." },
+                { jumbled: ["अहम्", "अस्मि", "शिक्षकः"], correct: "अहम् शिक्षकः अस्मि।", english: "I am a teacher." },
+                { jumbled: ["फलम्", "त्वम्", "खादसि"], correct: "त्वम् फलम् खादसि।", english: "You eat a fruit." },
+                { jumbled: ["क्रीडति", "बालिका", "कन्दुकेन"], correct: "बालिका कन्दुकेन क्रीडति।", english: "The girl plays with a ball." },
+                { jumbled: ["अस्ति", "एकः", "वृक्षः"], correct: "एकः वृक्षः अस्ति।", english: "There is one tree." },
+                { jumbled: ["पत्रम्", "पतति", "वृक्षात्"], correct: "वृक्षात् पत्रम् पतति।", english: "A leaf falls from the tree." },
+                { jumbled: ["हसति", "बालकः", "उच्चैः"], correct: "बालकः उच्चैः हसति।", english: "The boy laughs loudly." },
+                { jumbled: ["शुद्धम्", "जलम्", "पिब"], correct: "शुद्धम् जलम् पिब।", english: "Drink pure water." }
+            ],
+            hard: [
+                { jumbled: ["अहं", "पठामि", "पुस्तकम्", "प्रतिदिनम्"], correct: "अहं प्रतिदिनम् पुस्तकम् पठामि।", english: "I read a book every day." },
+                { jumbled: ["सः", "गच्छति", "आपणं", "फलं", "क्रेतुम्"], correct: "सः फलं क्रेतुम् आपणं गच्छति।", english: "He goes to the market to buy fruit." },
+                { jumbled: ["मम", "अस्ति", "नाम", "प्रियंशु"], correct: "मम नाम प्रियंशु अस्ति।", english: "My name is Priyanshu." },
+                { jumbled: ["अद्य", "अवकाशः", "विद्यालयस्य", "अस्ति"], correct: "अद्य विद्यालयस्य अवकाशः अस्ति।", english: "Today is a holiday for the school." },
+                { jumbled: ["काकः", "कृष्णः", "भवति", "पिकः", "कृष्णः"], correct: "काकः कृष्णः भवति पिकः कृष्णः।", english: "The crow is black, the cuckoo is black." },
+                { jumbled: ["त्वं", "किं", "करोषि", "अत्र"], correct: "त्वं अत्र किं करोषि।", english: "What are you doing here?" },
+                { jumbled: ["वयं", "पठामः", "संस्कृतं", "आनन्देन"], correct: "वयं आनन्देन संस्कृतं पठामः।", english: "We study Sanskrit with joy." },
+                { jumbled: ["सूर्यः", "प्रकाशं", "यच्छति", "लोकाय"], correct: "सूर्यः लोकाय प्रकाशं यच्छति।", english: "The sun gives light to the world." },
+                { jumbled: ["जननी", "अस्ति", "भूमिः", "स्वर्गात्", "गरीयसी"], correct: "जननी जन्मभूमिश्च स्वर्गादपि गरीयसी।", english: "Mother and motherland are greater than heaven." },
+                { jumbled: ["सत्यम्", "वद", "धर्मं", "चर"], correct: "सत्यं वद धर्मं चर।", english: "Speak the truth, practice righteousness." }
+            ]
+        };
+        
+        let currentJumbleQuestions = [];
+        let currentJumbleIndex = 0;
+        let jumbleScore = 0;
+
+        function initJumbleGame(level) {
+            currentJumbleIndex = 0;
+            jumbleScore = 0;
+            currentJumbleQuestions = [...jumbleData[level]];
+            shuffleArray(currentJumbleQuestions);
+            loadJumbleQuestion(level);
+        }
+        window.initJumbleGame = initJumbleGame;
+
+        function loadJumbleQuestion(level) {
+            if (currentJumbleIndex >= currentJumbleQuestions.length) {
+                const scoreData = { game: `jumble-${level}`, score: jumbleScore, total: currentJumbleQuestions.length };
+                showModal("प्रशंसा! (Praiseworthy!)", `You scored ${jumbleScore} out of ${currentJumbleQuestions.length}!`, () => showMenu());
+                return;
+            }
+
+            const q = currentJumbleQuestions[currentJumbleIndex];
+            let jumbledWords = [...q.jumbled];
+            shuffleArray(jumbledWords);
+
+            let gameHTML = `
+                <h2 class="text-3xl font-bold text-center text-red-700 mb-4">वाक्य-रचना (Sentence Jumble) - ${level === 'easy' ? 'सरलः' : 'कठिनः'}</h2>
+                <p class="text-center text-gray-600 mb-2">Unscramble the words to match the English sentence.</p>
+                <p class="text-center text-gray-500 text-sm mb-6">आङ्ग्ल-वाक्य-अनुसारं शब्दान् योजयतु।</p>
+                <div class="text-center mb-4 p-4 bg-gray-100 rounded-lg">
+                    <p class="text-lg text-gray-700">Hint (सङ्केतः):</p>
+                    <h3 class="text-2xl font-semibold text-gray-900">${q.english}</h3>
+                </div>
+
+                <div id="jumble-display" class="w-full min-h-[5rem] p-4 bg-gray-200 rounded-lg text-center text-2xl font-medium text-gray-800 mb-6" 
+                     style="word-spacing: 0.5rem;">
+                </div>
+
+                <div id="jumble-word-bank" class="flex flex-wrap justify-center gap-4 mb-6">
+                    ${jumbledWords.map(word => `
+                        <button class="jumble-word-btn bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg text-xl transition-all shadow-md hover:shadow-lg
+                                       disabled:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                onclick="handleJumbleClick(this, '${word}')">
+                            ${word}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div class="flex justify-center gap-4">
+                    <button onclick="clearJumble()" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-lg text-lg transition-all">
+                        Clear (पुनः)
+                    </button>
+                    <button onclick="checkJumbleAnswer('${level}')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg text-lg transition-all">
+                        Check (पश्यतु)
+                    </button>
+                </div>
+                <p class="text-center text-lg text-gray-700 mt-8">Score: ${jumbleScore} / ${currentJumbleQuestions.length}</p>
+            `;
+            gameContentArea.innerHTML = gameHTML;
+        }
+
+        function handleJumbleClick(btnElement, word) {
+            const display = document.getElementById('jumble-display');
+            display.textContent += word + " ";
+            btnElement.disabled = true;
+        }
+        window.handleJumbleClick = handleJumbleClick;
+
+        function clearJumble() {
+            document.getElementById('jumble-display').textContent = "";
+            document.querySelectorAll('.jumble-word-btn').forEach(btn => {
+                btn.disabled = false;
+            });
+        }
+        window.clearJumble = clearJumble;
+
+        function checkJumbleAnswer(level) {
+            const q = currentJumbleQuestions[currentJumbleIndex];
+            const display = document.getElementById('jumble-display');
+            const correctAnswerSimple = q.correct.endsWith('।') ? q.correct.slice(0, -1) : q.correct;
+            const userAnswer = display.textContent.trim();
+
+            if (userAnswer === correctAnswerSimple || userAnswer === q.correct) {
+                jumbleScore++;
+                showFeedback("सम्यक्! (Correct!)", "green");
+                currentJumbleIndex++;
+                setTimeout(() => loadJumbleQuestion(level), 1200);
+            } else {
+                showFeedback("पुनः प्रयतस्व। (Try again.)", "red");
+            }
+        }
+        window.checkJumbleAnswer = checkJumbleAnswer;
+
+        // --- NEW Game 6: Opposites Quiz ---
+
+        const oppositesData = {
+            easy: [
+                { word: "दिनम् (Day)", options: ["रात्रिः (Night)", "प्रकाशः (Light)", "सूर्यः (Sun)"], correct: "रात्रिः (Night)" },
+                { word: "सत्यम् (Truth)", options: ["धर्मः (Duty)", "असत्यम् (Falsehood)", "ज्ञानम् (Knowledge)"], correct: "असत्यम् (Falsehood)" },
+                { word: "सुखम् (Happiness)", options: ["दुःखम् (Sorrow)", "शान्तिः (Peace)", "हर्षः (Joy)"], correct: "दुःखम् (Sorrow)" },
+                { word: "उष्णम् (Hot)", options: ["तीक्ष्णम् (Spicy)", "अम्लम् (Sour)", "शीतलम् (Cold)"], correct: "शीतलम् (Cold)" },
+                { word: "गुरुः (Heavy/Teacher)", options: ["शिष्यः (Student)", "लघुः (Light)", "ज्ञानम् (Knowledge)"], correct: "लघुः (Light)" },
+                { word: "आगच्छति (He comes)", options: ["गच्छति (He goes)", "पठति (He reads)", "तिष्ठति (He stands)"], correct: "गच्छति (He goes)" },
+                { word: "अद्य (Today)", options: ["श्वः (Tomorrow)", "ह्यः (Yesterday)", "परश्वः (Day after tomorrow)"], correct: "ह्यः (Yesterday)" },
+                { word: "बहु (Many)", options: ["एकम् (One)", "सर्वम् (All)", "अल्पम् (Few)"], correct: "अल्पम् (Few)" },
+                { word: "मित्रम् (Friend)", options: ["भ्राता (Brother)", "शत्रुः (Enemy)", "बालकः (Boy)"], correct: "शत्रुः (Enemy)" },
+                { word: "उपरि (Above)", options: ["अधः (Below)", "पुरतः (In front)", "सर्वत्र (Everywhere)"], correct: "अधः (Below)" }
+            ],
+            hard: [
+                { word: "प्रकाशः (Light)", options: ["अन्धकारः (Darkness)", "तेजः (Brightness)", "ज्वाला (Flame)"], correct: "अन्धकारः (Darkness)" },
+                { word: "ज्ञानम् (Knowledge)", options: ["अज्ञानम् (Ignorance)", "विज्ञानम् (Science)", "बुद्धिः (Intellect)"], correct: "अज्ञानम् (Ignorance)" },
+                { word: "आदिः (Beginning)", options: ["मध्यः (Middle)", "अन्तः (End)", "शीघ्रम् (Fast)"], correct: "अन्तः (End)" },
+                { word: "जीवनम् (Life)", options: ["मरणम् (Death)", "स्वास्थ्यम् (Health)", "यौवनम् (Youth)"], correct: "मरणम् (Death)" },
+                { word: "लाभः (Profit)", options: ["धनम् (Money)", "हानिः (Loss)", "कष्टम् (Difficulty)"], correct: "हानिः (Loss)" },
+                { word: "पुण्यम् (Merit)", options: ["पापम् (Sin)", "धर्मः (Duty)", "स्वर्गः (Heaven)"], correct: "पापम् (Sin)" },
+                { word: "दाता (Giver)", options: ["याचकः (Beggar)", "नृपः (King)", "कृपणः (Miser)"], correct: "याचकः (Beggar)" }, // Or 'grahaH' (receiver)
+                { word: "स्वीकरोति (He accepts)", options: ["ददाति (He gives)", "त्यजति (He abandons)", "नयति (He leads)"], correct: "त्यजति (He abandons)" },
+                { word: "सरलम् (Easy)", options: ["सुन्दरम् (Beautiful)", "कठिनम् (Difficult)", "मृदु (Soft)"], correct: "कठिनम् (Difficult)" },
+                { word: "नवीनम् (New)", options: ["प्राचीनम् (Old)", "समीपम् (Near)", "दूरम् (Far)"], correct: "प्राचीनम् (Old)" }
+            ]
+        };
+
+        let currentOppositesQuestions = [];
+        let currentOppositesIndex = 0;
+        let oppositesScore = 0;
+
+        function initOppositesGame(level) {
+            currentOppositesIndex = 0;
+            oppositesScore = 0;
+            currentOppositesQuestions = [...oppositesData[level]];
+            shuffleArray(currentOppositesQuestions);
+            loadOppositesQuestion(level);
+        }
+        window.initOppositesGame = initOppositesGame;
+
+        function loadOppositesQuestion(level) {
+            if (currentOppositesIndex >= currentOppositesQuestions.length) {
+                const scoreData = { game: `opposites-${level}`, score: oppositesScore, total: currentOppositesQuestions.length };
+                showModal("शोभनम्! (Wonderful!)", `You scored ${oppositesScore} out of ${currentOppositesQuestions.length}!`, () => showMenu());
+                return;
+            }
+
+            const q = currentOppositesQuestions[currentOppositesIndex];
+            let currentOptions = [...q.options];
+            shuffleArray(currentOptions);
+
+            let gameHTML = `
+                <h2 class="text-3xl font-bold text-center text-indigo-700 mb-4">विपरीतानि (Opposites Quiz) - ${level === 'easy' ? 'सरलः' : 'कठिनः'}</h2>
+                <p class="text-center text-gray-600 mb-2">Find the opposite word (विपरीत-शब्दं चिनोतु).</p>
+                <div class="text-center mb-10 p-6 bg-gray-100 rounded-lg">
+                    <h3 class="text-3xl sm:text-4xl font-semibold text-gray-800">${q.word}</h3>
+                </div>
+                <div class="flex flex-col md:flex-row justify-center gap-4">
+                    ${currentOptions.map(opt => `
+                        <button class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg text-xl transition-all shadow-md hover:shadow-lg"
+                                onclick="checkOppositesAnswer('${opt}', '${level}')">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                <p class="text-center text-lg text-gray-700 mt-8">Score: ${oppositesScore} / ${currentOppositesQuestions.length}</p>
+            `;
+            gameContentArea.innerHTML = gameHTML;
+        }
+
+        function checkOppositesAnswer(selectedAnswer, level) {
+            const q = currentOppositesQuestions[currentOppositesIndex];
+            const isCorrect = selectedAnswer === q.correct;
+
+            if (isCorrect) {
+                oppositesScore++;
+                showFeedback("सम्यक्! (Correct!)", "green");
+            } else {
+                showFeedback(`न, शुद्धम् ${q.correct}। (No, the correct one is ${q.correct}.)`, "red");
+            }
+
+            currentOppositesIndex++;
+            setTimeout(() => loadOppositesQuestion(level), 1200);
+        }
+        window.checkOppositesAnswer = checkOppositesAnswer;
+
+        // --- NEW Game 7: Transliteration Quiz ---
+
+        const transliterationData = {
+            easy: [
+                { hint: "वह पढ़ता है", correct: "sah pathati" },
+                { hint: "पानी", correct: "jalam" },
+                { hint: "किताब", correct: "pustakam" },
+                { hint: "मैं जाता हूँ", correct: "aham gacchami" },
+                { hint: "तुम हो", correct: "tvam asi" },
+                { hint: "फल", correct: "phalam" },
+                { hint: "लड़का", correct: "balakah" },
+                { hint: "घोड़ा", correct: "ashvah" },
+                { hint: "मेरा नाम", correct: "mama nama" },
+                { hint: "सूरज", correct: "suryah" }
+            ],
+            hard: [
+                { hint: "हम सब पढ़ते हैं", correct: "vayam pathamah" },
+                { hint: "तुम सब जाओ", correct: "yuyam gacchatha" },
+                { hint: "लड़के का", correct: "balakasya" },
+                { hint: "स्कूल में", correct: "vidyalaye" },
+                { hint: "पेड़ से", correct: "vrikshat" },
+                { hint: "अध्यापक", correct: "acharyah" },
+                { hint: "ज्ञान", correct: "gyanam" },
+                { hint: "कंप्यूटर", correct: "sanganakam" },
+                { hint: "सत्य की ही जीत होती है", correct: "satyameva jayate" },
+                { hint: "मैं पढ़ता हूं", correct: "aham chhatrah asmi" }
+            ]
+        };
+
+        let currentTransliterationQuestions = [];
+        let currentTransliterationIndex = 0;
+        let transliterationScore = 0;
+
+        function initTransliterationGame(level) {
+            currentTransliterationIndex = 0;
+            transliterationScore = 0;
+            currentTransliterationQuestions = [...transliterationData[level]];
+            shuffleArray(currentTransliterationQuestions);
+            loadTransliterationQuestion(level);
+        }
+        window.initTransliterationGame = initTransliterationGame;
+
+        function loadTransliterationQuestion(level) {
+            if (currentTransliterationIndex >= currentTransliterationQuestions.length) {
+                const scoreData = { game: `transliteration-${level}`, score: transliterationScore, total: currentTransliterationQuestions.length };
+                showModal("अद्भुतम्! (Amazing!)", `You scored ${transliterationScore} out of ${currentTransliterationQuestions.length}!`, () => showMenu());
+                return;
+            }
+
+            const q = currentTransliterationQuestions[currentTransliterationIndex];
+
+            let gameHTML = `
+                <h2 class="text-3xl font-bold text-center text-pink-700 mb-4">लिप्यन्तरणम् (Transliteration) - ${level === 'easy' ? 'सरलः' : 'कठिनः'}</h2>
+                <p class="text-center text-gray-600 mb-2">Type the IAST transliteration for the hint.</p>
+                <p class="text-center text-gray-500 text-sm mb-8">(e.g., 'jalam' for जलम्). No capital letters or special marks needed.</p>
+                
+                <div class="text-center mb-6 p-6 bg-gray-100 rounded-lg">
+                    <p class="text-lg text-gray-700">Hint (सङ्केतः):</p>
+                    <h3 class="text-3xl sm:text-4xl font-semibold text-gray-800">${q.hint}</h3>
+                </div>
+
+                <div class="max-w-md mx-auto">
+                    <input type="text" id="transliteration-input" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-pink-500 text-2xl text-center"
+                           placeholder="Type here (अत्र लिखतु)"
+                           oninput="this.value = this.value.toLowerCase().trim()"
+                           onkeydown="handleTransliterationKey(event, '${level}')">
+                    
+                    <button onclick="checkTransliterationAnswer('${level}')" class="w-full mt-4 bg-pink-600 hover:bg-pink-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all shadow hover:shadow-lg">
+                        Check (पश्यतु)
+                    </button>
+                </div>
+
+                <p class="text-center text-lg text-gray-700 mt-8">Score: ${transliterationScore} / ${currentTransliterationQuestions.length}</p>
+            `;
+            gameContentArea.innerHTML = gameHTML;
+            // Auto-focus the input
+            setTimeout(() => document.getElementById('transliteration-input').focus(), 100);
+        }
+
+        function handleTransliterationKey(event, level) {
+            if (event.key === 'Enter') {
+                checkTransliterationAnswer(level);
+            }
+        }
+        window.handleTransliterationKey = handleTransliterationKey;
+
+        function checkTransliterationAnswer(level) {
+            const q = currentTransliterationQuestions[currentTransliterationIndex];
+            const inputEl = document.getElementById('transliteration-input');
+            const userAnswer = inputEl.value; // Already lowercase and trimmed by oninput
+
+            if (userAnswer === q.correct) {
+                transliterationScore++;
+                showFeedback("सम्यक्! (Correct!)", "green");
+                currentTransliterationIndex++;
+                setTimeout(() => loadTransliterationQuestion(level), 1200);
+            } else {
+                showFeedback(`न, शुद्धम् "${q.correct}"। (No, the correct one is "${q.correct}".)`, "red");
+                // Shake the input
+                inputEl.classList.add('animate-shake', 'border-red-500');
+                setTimeout(() => inputEl.classList.remove('animate-shake', 'border-red-500'), 500);
+            }
+        }
+        window.checkTransliterationAnswer = checkTransliterationAnswer;
+
+        // --- Utility Functions ---
+
+        /**
+         * Shuffles an array in place.
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // --- Start the App ---
+        // No init needed, all functions are global
+        console.log("Sanskrit Arcade Loaded!");
+
+    </script>
+</body>
+</html>
